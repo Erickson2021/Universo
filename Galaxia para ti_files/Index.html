@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<!-- saved from url=(0073)https://baque2005.github.io/public-files/files/1770515861577_galaxia.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galaxia para ti</title>
+  <meta name="description" content="Galaxia interactiva de frases de cariño 💘">
+  <meta property="og:title" content="Galaxia para ti">
+  <meta property="og:description" content="Una galaxia interactiva con palabras de cariño 💖">
+  <meta property="og:image" content="og-cover.png">
+  <link rel="icon" type="image/png" href="https://baque2005.github.io/public-files/files/favicon.png">
+
+  <style>
+html,body{
+  margin:0;
+  height:100%;
+  background:#000;
+  overflow:hidden;
+}
+
+/* Canvas */
+#galaxy-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+}
+
+.attribution{
+  position:fixed;
+  left:10px;
+  bottom:10px;
+  font-size:11px;
+  color:#b9a0ff;
+  opacity:.8;
+  background:rgba(0,0,0,.35);
+  padding:6px 8px;
+  border-radius:8px;
+  z-index:5;
+}
+
+/* ✅ PILL SUPERIOR: MÁS BONITO */
+.pill{
+  position:fixed;
+  top:14px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:12px 22px;
+  border-radius:999px;
+  color:#fff;
+  font:600 14px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial;
+  background:linear-gradient(135deg, rgba(130,90,255,.20), rgba(255,120,210,.18));
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:
+    0 12px 30px rgba(0,0,0,.35),
+    0 0 28px rgba(170,120,255,.30),
+    inset 0 0 18px rgba(255,255,255,.08);
+  z-index:6;
+  animation:pulseGlow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow{
+  from { box-shadow: 0 12px 30px rgba(0,0,0,.35), 0 0 20px rgba(170,120,255,.22), inset 0 0 18px rgba(255,255,255,.08); }
+  to   { box-shadow: 0 14px 40px rgba(0,0,0,.38), 0 0 38px rgba(255,140,220,.40), inset 0 0 18px rgba(255,255,255,.10); }
+}
+
+/* Error */
+.error{
+  position:fixed;
+  inset:auto 10px 70px 10px;
+  background:#260015;
+  color:#ffd9f7;
+  border:1px solid #ff8ae5;
+  border-radius:10px;
+  padding:10px;
+  font:12px system-ui;
+  display:none;
+  z-index:10;
+}
+
+/* ✅ CONTROLES DE MÚSICA (flotantes) */
+.sound-controls{
+  position:fixed;
+  right:14px;
+  bottom:14px;
+  display:flex;
+  gap:10px;
+  z-index:8;
+}
+
+.sound-controls button{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  cursor:pointer;
+  font-size:20px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  box-shadow: 0 10px 26px rgba(0,0,0,.35);
+  transition: transform .15s ease, background .2s ease;
+}
+
+.sound-controls button:hover{
+  transform:scale(1.08);
+  background:rgba(255,255,255,.12);
+}
+
+/* ✅ BOTÓN COMETA */
+.cometa-btn{
+  position:fixed;
+  left:14px;
+  bottom:14px;
+  padding:12px 16px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(135deg, rgba(130,90,255,.35), rgba(255,120,210,.28));
+  color:#fff;
+  font-weight:700;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial;
+  cursor:pointer;
+  z-index:8;
+  box-shadow: 0 10px 28px rgba(0,0,0,.35), 0 0 26px rgba(180,120,255,.22);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  transition: transform .15s ease;
+}
+.cometa-btn:hover{ transform:scale(1.03); }
+
+/* ✅ CARTA MODAL */
+.carta{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.65);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .35s ease;
+  z-index:20;
+}
+
+.carta.visible{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.carta .box{
+  width:min(520px, 88vw);
+  border-radius:18px;
+  padding:22px 18px;
+  background:linear-gradient(135deg, rgba(135,95,255,.92), rgba(255,130,220,.90));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow: 0 20px 70px rgba(0,0,0,.5), 0 0 40px rgba(255,140,220,.35);
+  color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial;
+  transform:translateY(14px) scale(.98);
+  animation: popIn .45s ease forwards;
+}
+
+@keyframes popIn{
+  to { transform:translateY(0) scale(1); }
+}
+
+.carta h2{
+  margin:0 0 10px 0;
+  font-size:20px;
+  letter-spacing:.2px;
+}
+
+.carta p{
+  margin:0;
+  line-height:1.45;
+  font-size:14px;
+  opacity:.95;
+}
+
+.carta .actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:14px;
+  gap:10px;
+}
+
+.carta button{
+  padding:10px 14px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  cursor:pointer;
+}
+
+/* 📱 Responsive móvil */
+@media (max-width:768px){
+  .pill{ font-size:12px; padding:10px 16px; top:10px; }
+  .attribution{ font-size:10px; }
+  .cometa-btn{ padding:10px 12px; font-size:13px; }
+  .sound-controls button{ width:44px; height:44px; }
+}
+  </style>
+
+  <!-- Three.js legacy non-module build + OrbitControls (r128, super estable) -->
+  <script src="./Galaxia para ti_files/three.min.js.descarga"></script>
+  <script src="./Galaxia para ti_files/OrbitControls.js.descarga"></script>
+</head>
+
+<body cz-shortcut-listen="true">
+
+<canvas id="galaxy-canvas"></canvas>
+
+<div class="pill">Te Quiero Mucho Mis Ojitos Brillantes💛</div>
+<div class="attribution">Base: tlanex · Adaptación para Jotab 💫</div>
+<div id="err" class="error"></div>
+
+<!-- ✅ BOTÓN COMETA -->
+<button id="cometaBtn" class="cometa-btn">🌠 Se acerca una cometa</button>
+
+<!-- ✅ BOTONES DE SONIDO -->
+<div class="sound-controls">
+  <button id="soundOn" title="Encender música">🔊</button>
+  <button id="soundOff" title="Apagar música">🔇</button>
+</div>
+
+<!-- ✅ AUDIO (música fija) -->
+<audio id="audio" preload="none">
+  <source src="music.m4a" type="audio/mpeg">
+</audio>
+
+<!-- Canvas FX (estrellas + cometa 2D) -->
+<canvas id="fx" style="position:fixed;inset:0;pointer-events:none;"></canvas>
+
+<!-- ✅ CARTA -->
+<div id="carta" class="carta">
+  <div class="box">
+    <h2>💌 Para ti</h2>
+    <p id="cartaTexto">
+      Desde que llegaste a mi universo, algo en mí cambió para siempre. Todo empezó a brillar distinto, como si tu presencia hubiera encendido luces que yo ni sabía que existían.
+      <br>
+      Eres mi estrella más hermosa, mi galaxia favorita y el infinito donde siempre quiero perderme 💛✨
+      <br>
+      En este Día de la Amistad quiero recordarte lo increíble que eres. Cada sonrisa compartida, cada conversación, cada momento a tu lado se ha convertido en un tesoro que guardo con muchísimo cariño. Eres una persona maravillosa, por dentro y por fuera, con un corazón que vale oro y una luz que no cualquiera tiene.
+      <br>
+      Te quiero muchísimo, más de lo que a veces logro expresar con palabras. Para mí siempre vas a ser la mejor de todas. No hay comparación, no hay competencia. Tu esencia, tu manera de sentir, tu forma de estar en el mundo… nada de eso se repite.
+      <br>
+      Gracias por existir en mi vida. Gracias por tu luz, por tu ternura, por tu alma tan única...
+      Y si algún día dudas de lo que vales, mírame… porque yo lo veo claro, para mi eres un regalo que la vida me dio, y pienso cuidarlo por el resto de mi vida 🤍 Te Quiero Julieta✨
+    </p>
+    <div class="actions">
+      <button id="closeCarta">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const err = document.getElementById('err');
+function showError(msg){ err.textContent = msg; err.style.display='block'; }
+
+// ====== AUDIO ======
+const audio = document.getElementById('audio');
+const soundOn = document.getElementById('soundOn');
+const soundOff = document.getElementById('soundOff');
+
+soundOn.onclick = async () => {
+  try { await audio.play(); }
+  catch(e){ showError('No se pudo reproducir la música. Verifica que "ahi_estabas_tu.mp3" esté en la misma carpeta.'); }
+};
+soundOff.onclick = () => { audio.pause(); };
+
+// ====== WEBGL CHECK ======
+try { 
+  const test = document.createElement('canvas').getContext('webgl') || document.createElement('canvas').getContext('experimental-webgl');
+  if(!test) throw new Error('Tu navegador no tiene WebGL activo');
+} catch(e) { showError('WebGL parece desactivado. Prueba con Chrome/Edge/Firefox, o habilita aceleración por hardware.'); return; }
+
+// ====== THREE.JS GALAXY ======
+try {
+// Setup
+const canvas = document.getElementById('galaxy-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 2000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.minDistance = 10; controls.maxDistance = 220;
+controls.target.set(0,0,0);
+
+// Camera default
+function setCam(){
+  const w = window.innerWidth, h = window.innerHeight;
+  const isMobile = w < 768 || w < h;
+  camera.fov = isMobile ? 90 : 75;
+  camera.position.set(0, isMobile? 26 : 22, isMobile? 110 : 75);
+  camera.updateProjectionMatrix(); controls.update();
+} setCam();
+
+// ---------- Prettier starfield texture ----------
+function makePrettyStarTexture(size=1024, count=2000) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  const r = size/2;
+  const bg = g.createRadialGradient(r,r, r*0.2, r,r, r);
+  bg.addColorStop(0,'#050010');
+  bg.addColorStop(1,'#000000');
+  g.fillStyle = bg; g.fillRect(0,0,size,size);
+
+  for (let i=0;i<count;i++) {
+    const x = Math.random()*size, y = Math.random()*size;
+    const base = Math.random()*0.7 + 0.3;
+    const glow = g.createRadialGradient(x,y,0, x,y, Math.random()*2.2+1.6);
+    const huePick = Math.random();
+    let colInner = 'rgba(255,255,255,'+(0.65*base)+')';
+    let colOuter = 'rgba(180,190,255,'+(0.12*base)+')';
+    if (huePick < 0.25) { colOuter = 'rgba(255,180,240,'+(0.12*base)+')'; }
+    glow.addColorStop(0, colInner);
+    glow.addColorStop(1, colOuter);
+    g.fillStyle = glow; g.beginPath(); g.arc(x,y, Math.random()*1.2+0.6, 0, Math.PI*2); g.fill();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+const bgGeo = new THREE.SphereGeometry(600, 64, 64);
+const starTex = makePrettyStarTexture(1024, 2600);
+starTex.wrapS = starTex.wrapT = THREE.RepeatWrapping;
+const bg = new THREE.Mesh(bgGeo, new THREE.MeshBasicMaterial({ map: starTex, side: THREE.BackSide, transparent:false, opacity:0.85 }));
+scene.add(bg);
+
+// Galaxy
+const galaxy = new THREE.Group(); scene.add(galaxy);
+const phrases = ["Mi amiguita ✨", " Hermosa 💛", "Mi pequeña", "Mi Cielito 🌌", "Hermosota ✨", "Mi Infinita ♾️", "Me Encantas ✨", " Mi universo 💫", "Mi lugar especial 💛", "Mi Canción Favorita 🎶", "Unica 😊", "Mi Tranquilidad", "Mi Mundo", "Mi Luz 🌠", "Mi Niña", "Mi Tesoro💛", "Mi Paz", "Mi Eterna", "Mi bad Girl", "Mi Sueño", "Mi Pensamiento Favorito", "Mi Malota", "Mi Diosa", "Mi Rompecorazones", "Te Quiero Infinitamente ♾️"];
+const phraseCount = Math.max(phrases.length * 6, 180);
+const arms = 5, radius = 82, maxH = 22;
+
+function makeTextTexture(text, size=48){
+  const c=document.createElement('canvas'); c.width=1024; c.height=128;
+  const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
+  g.font='800 '+size+'px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.shadowColor='rgba(210,140,255,0.95)'; g.shadowBlur=24;
+  g.fillStyle='rgba(255,240,255,0.98)'; g.fillText(text,c.width/2,c.height/2);
+  return new THREE.CanvasTexture(c);
+}
+
+for(let i=0;i<phraseCount;i++){ const text = phrases[i%phrases.length];
+  const tex=makeTextTexture(text,48);
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+  spr.isPhrase=true;
+  const perArm=phraseCount/arms; const ang=(i%perArm)*(Math.PI*2/perArm);
+  const armAng=Math.floor(i/perArm)*(Math.PI*2/arms);
+  const dist=Math.pow(i/phraseCount,0.72)*radius;
+  const thickness=Math.pow(1-(dist/radius),2);
+  const x=Math.cos(ang+armAng)*dist, z=Math.sin(ang+armAng)*dist, y=(Math.random()-0.5)*maxH*thickness*.9;
+  spr.position.set(x,y,z); spr.scale.set(20,2.6,1); galaxy.add(spr);
+}
+
+// Galaxy stars
+const starCount=8000, geom=new THREE.BufferGeometry(), pos=new Float32Array(starCount*3);
+for(let i=0;i<starCount;i++){ const ang=Math.random()*Math.PI*2, dist=Math.random()*radius*1.15;
+  const y=(Math.random()-0.5)*36*Math.pow(1-Math.min(dist,radius)/radius,1.5);
+  pos[i*3]=Math.cos(ang)*dist; pos[i*3+1]=y; pos[i*3+2]=Math.sin(ang)*dist; }
+geom.setAttribute('position', new THREE.BufferAttribute(pos,3));
+galaxy.add(new THREE.Points(geom, new THREE.PointsMaterial({ color:0xffffff, size:0.28, transparent:true, opacity:0.65, blending:THREE.AdditiveBlending })));
+
+// Black hole
+const coreR=12;
+const coreTexCanvas=document.createElement('canvas'); coreTexCanvas.width=coreTexCanvas.height=256;
+const cg=coreTexCanvas.getContext('2d'); const grd=cg.createRadialGradient(128,128,10,128,128,128);
+grd.addColorStop(0,'#140018'); grd.addColorStop(0.6,'#090012'); grd.addColorStop(1,'#000'); cg.fillStyle=grd; cg.arc(128,128,128,0,Math.PI*2); cg.fill();
+const core=new THREE.Mesh(new THREE.SphereGeometry(coreR,64,64), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(coreTexCanvas) }));
+core.renderOrder=1; scene.add(core);
+
+const photonRing=new THREE.Mesh(new THREE.RingGeometry(coreR*1.05, coreR*1.18, 128), new THREE.MeshBasicMaterial({ color:0xEAAEFF, transparent:true, opacity:0.95, side:THREE.DoubleSide }));
+photonRing.rotation.x=-Math.PI/2; photonRing.renderOrder=0.5; scene.add(photonRing);
+
+function makeHaloTexture(size=1024, inner=0.45){
+  const c=document.createElement('canvas'); c.width=c.height=size; const g=c.getContext('2d'); const r=size/2;
+  const grd=g.createRadialGradient(r,r,r*inner, r,r,r);
+  grd.addColorStop(0.0,'rgba(255,200,240,0.45)');
+  grd.addColorStop(0.35,'rgba(220,180,255,0.35)');
+  grd.addColorStop(0.7,'rgba(160,200,255,0.28)');
+  grd.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=grd; g.fillRect(0,0,size,size); const tex=new THREE.CanvasTexture(c); tex.needsUpdate=true; return tex;
+}
+const haloPlane=new THREE.Mesh(new THREE.PlaneGeometry(320,320), new THREE.MeshBasicMaterial({ map:makeHaloTexture(1024,0.45), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:0.9 }));
+haloPlane.rotation.x=-Math.PI/2; haloPlane.renderOrder=0.2; scene.add(haloPlane);
+
+/* =========================================================
+   ✅ MÁS COMETAS 3D DE FONDO (más cantidad + más frecuencia)
+   ========================================================= */
+const bgComets = [];
+function createBgComet(){
+  const group = new THREE.Group();
+
+  // cabeza
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.7, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+
+  // cola
+  const tailGeo = new THREE.CylinderGeometry(0.18, 0.70, 10, 12, 1, true);
+  const tailMat = new THREE.MeshBasicMaterial({
+    color: 0xC8B2FF,
+    transparent: true,
+    opacity: 0.55
+  });
+  const tail = new THREE.Mesh(tailGeo, tailMat);
+  tail.rotation.z = Math.PI/2;
+  tail.position.x = -5;
+
+  group.add(head);
+  group.add(tail);
+
+  // inicia en cielo (más variación)
+  group.position.set(
+    -220 + Math.random()*70,
+    35 + Math.random()*80,
+    -180 - Math.random()*220
+  );
+
+  // inclinación
+  group.rotation.z = -0.35 + Math.random()*0.7;
+
+  group.userData = {
+    vx: 1.9 + Math.random()*2.3,
+    vy: -0.18 - Math.random()*0.35,
+    life: 0
+  };
+
+  scene.add(group);
+  bgComets.push(group);
+}
+
+// más frecuente + más en pantalla
+setInterval(()=>{
+  const MAX_BG_COMETS = 8; // ✅ antes era 3
+  if(bgComets.length < MAX_BG_COMETS){
+    createBgComet();
+    // chance de que salgan 2 seguidos (queda bonito)
+    if(Math.random() < 0.35 && bgComets.length < MAX_BG_COMETS){
+      createBgComet();
+    }
+  }
+}, 1800); // ✅ antes 3500
+
+
+// ====== FX CANVAS (estrellas + cometa 2D) ======
+const fx = document.getElementById('fx');
+const ctx2 = fx.getContext('2d');
+
+function resizeFx(){
+  fx.width = Math.floor(innerWidth * Math.min(2, window.devicePixelRatio||1));
+  fx.height = Math.floor(innerHeight * Math.min(2, window.devicePixelRatio||1));
+  fx.style.width = innerWidth + 'px';
+  fx.style.height = innerHeight + 'px';
+}
+addEventListener('resize', resizeFx); resizeFx();
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+
+/* =========================================================
+   ✅ ESTRELLITAS (reemplaza corazones)
+   ========================================================= */
+const stars = [];
+
+function spawnStars(x,y,n=22){
+  x *= DPR; y *= DPR;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2;
+    stars.push({
+      x,y,
+      vx:Math.cos(a)*(0.7+Math.random()*1.0),
+      vy:-(0.8+Math.random()*1.4),
+      life:1,
+      size:6+Math.random()*14,
+      rot:Math.random()*Math.PI,
+      vr:(Math.random()-0.5)*0.18
+    });
+  }
+}
+
+function drawStar(x, y, r, rot){
+  const spikes = 5;
+  const outer = r;
+  const inner = r*0.45;
+  let ang = -Math.PI/2 + rot;
+
+  ctx2.save();
+  ctx2.translate(x, y);
+  ctx2.rotate(rot);
+
+  ctx2.beginPath();
+  for(let i=0;i<spikes;i++){
+    ctx2.lineTo(Math.cos(ang)*outer, Math.sin(ang)*outer);
+    ang += Math.PI/spikes;
+    ctx2.lineTo(Math.cos(ang)*inner, Math.sin(ang)*inner);
+    ang += Math.PI/spikes;
+  }
+  ctx2.closePath();
+
+  const g = ctx2.createRadialGradient(0,0,0, 0,0,outer);
+  g.addColorStop(0,'rgba(255,255,255,0.95)');
+  g.addColorStop(0.35,'rgba(210,180,255,0.65)');
+  g.addColorStop(1,'rgba(255,120,210,0)');
+  ctx2.fillStyle = g;
+  ctx2.fill();
+
+  ctx2.restore();
+}
+
+// doble click / doble tap -> estrellas
+let lastTap=0;
+/*
+addEventListener('click', (e)=>{ 
+  const now=performance.now(); 
+  if(now-lastTap<320) spawnHearts(e.clientX,e.clientY,20); 
+  lastTap=now; 
+}, {passive:true});
+
+addEventListener('touchend', (e)=>{ 
+  const now=performance.now(); 
+  const t=e.changedTouches&&e.changedTouches[0]; 
+  if(now-lastTap<320&&t) spawnHearts(t.clientX,t.clientY,20); 
+  lastTap=now; 
+}, {passive:true});
+*/
+
+
+
+// ✅ COMETA 2D (botón)
+const comets = [];
+function spawnComet(){
+  const startX = (innerWidth + 80) * DPR;
+  const startY = (80) * DPR;
+  const endX   = (-80) * DPR;
+  const endY   = (innerHeight * 0.65) * DPR;
+
+  comets.push({
+    x: startX,
+    y: startY,
+    vx: (endX - startX) / 70,
+    vy: (endY - startY) / 70,
+    life: 1,
+    t: 0
+  });
+}
+
+function drawComet(c){
+  const tailLen = 160 * DPR;
+  const angle = Math.atan2(c.vy, c.vx);
+  const tx = c.x - Math.cos(angle) * tailLen;
+  const ty = c.y - Math.sin(angle) * tailLen;
+
+  ctx2.save();
+  ctx2.globalCompositeOperation = 'lighter';
+  const grad = ctx2.createLinearGradient(c.x, c.y, tx, ty);
+  grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+  grad.addColorStop(0.35, 'rgba(210,170,255,0.55)');
+  grad.addColorStop(1, 'rgba(255,120,210,0.00)');
+  ctx2.strokeStyle = grad;
+  ctx2.lineWidth = 6 * DPR;
+  ctx2.lineCap = 'round';
+  ctx2.beginPath();
+  ctx2.moveTo(c.x, c.y);
+  ctx2.lineTo(tx, ty);
+  ctx2.stroke();
+
+  const rg = ctx2.createRadialGradient(c.x, c.y, 0, c.x, c.y, 18*DPR);
+  rg.addColorStop(0,'rgba(255,255,255,1)');
+  rg.addColorStop(0.4,'rgba(255,210,255,0.7)');
+  rg.addColorStop(1,'rgba(255,120,210,0)');
+  ctx2.fillStyle = rg;
+  ctx2.beginPath();
+  ctx2.arc(c.x,c.y,18*DPR,0,Math.PI*2);
+  ctx2.fill();
+
+  ctx2.restore();
+}
+
+// ✅ CARTA
+const carta = document.getElementById('carta');
+const closeCarta = document.getElementById('closeCarta');
+function showCarta(){ carta.classList.add('visible'); }
+function hideCarta(){ carta.classList.remove('visible'); }
+closeCarta.addEventListener('click', hideCarta);
+carta.addEventListener('click', (e)=>{ if(e.target === carta) hideCarta(); });
+
+// Botón cometa
+const cometaBtn = document.getElementById('cometaBtn');
+let cometLocked = false;
+cometaBtn.addEventListener('click', ()=>{
+  if(cometLocked) return;
+  cometLocked = true;
+  spawnComet();
+});
+
+// Loop FX (estrellas + cometa 2D)
+function loopFx(){
+  ctx2.clearRect(0,0,fx.width,fx.height);
+
+  // Cometa 2D del botón
+  for(let i=comets.length-1;i>=0;i--){
+    const c = comets[i];
+    c.x += c.vx;
+    c.y += c.vy;
+    c.t += 1;
+
+    drawComet(c);
+
+    if(c.t > 75){
+      comets.splice(i,1);
+      cometLocked = false;
+      showCarta();
+    }
+  }
+
+  // Estrellitas
+  for(let i=stars.length-1;i>=0;i--){
+    const s = stars[i];
+    s.x += s.vx;
+    s.y += s.vy;
+    s.vy -= 0.02;
+    s.life -= 0.016;
+    s.rot += s.vr;
+
+    ctx2.globalAlpha = Math.max(0, s.life);
+    drawStar(s.x, s.y, s.size, s.rot);
+    ctx2.globalAlpha = 1;
+
+    if(s.life <= 0) stars.splice(i,1);
+  }
+
+  requestAnimationFrame(loopFx);
+}
+loopFx();
+
+// Twinkle + render
+let tw = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  const t = performance.now()*0.001;
+  tw = (tw + 0.0003) % 1;
+  starTex.offset.set(tw, 0);
+  galaxy.rotation.y = t * 0.05;
+  core.rotation.y = t * 0.12;
+  photonRing.rotation.z = t * 0.18;
+  haloPlane.rotation.z = t * 0.02;
+
+  // mover cometas 3D
+  for(let i=bgComets.length-1;i>=0;i--){
+    const c = bgComets[i];
+    c.position.x += c.userData.vx;
+    c.position.y += c.userData.vy;
+    c.userData.life += 1;
+
+    if(c.position.x > 260 || c.position.y < -40 || c.userData.life > 260){
+      scene.remove(c);
+      bgComets.splice(i,1);
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// Responsive resize
+window.addEventListener("resize", ()=>{
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth/window.innerHeight;
+  setCam();
+  camera.updateProjectionMatrix();
+});
+
+} catch(e) { showError('Error cargando la galaxia: '+e.message); console.error(e); }
+})();
+</script>
+
+</body></html>
